@@ -10,6 +10,7 @@ import {
 } from "../content";
 import type { LiveSources } from "../hooks/useLiveSources";
 import { formatMinutesAsClock, type HelsinkiSolarState } from "../lib/helsinkiSolar";
+import { ExternalLink } from "./ExternalLink";
 import { PenGreeting } from "./PenGreeting";
 import { Seal } from "./Seal";
 import { formatTempMark } from "./specimens/Signals";
@@ -95,9 +96,9 @@ function IndexAction({
     return <span className="index-quiet">{t.notPublic}</span>;
   }
   return (
-    <a className="out-link index-go" href={open.href} target="_blank" rel="noreferrer">
+    <ExternalLink className="index-go" href={open.href}>
       {open.label[lang]}
-    </a>
+    </ExternalLink>
   );
 }
 

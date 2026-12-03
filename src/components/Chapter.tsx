@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Copy, Lang, Project } from "../content";
+import { ExternalLink } from "./ExternalLink";
 
 export type SpecRow = {
   readonly label: string;
@@ -51,18 +52,9 @@ export function Chapter({ project, lang, t, specimen, number, extra = [] }: Chap
         {project.links.length > 0 && (
           <p className="caption-links">
             {project.links.map((link) => (
-              <a
-                key={link.href}
-                className="out-link"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <ExternalLink key={link.href} href={link.href}>
                 {link.label[lang]}
-                <span className="out-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
+              </ExternalLink>
             ))}
           </p>
         )}

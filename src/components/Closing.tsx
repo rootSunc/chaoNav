@@ -4,6 +4,7 @@ import type { MusicTrack } from "../data/musicLibrary";
 import type { useMusicPlayer } from "../hooks/useMusicPlayer";
 import type { LiveSources } from "../hooks/useLiveSources";
 import type { HelsinkiSolarState } from "../lib/helsinkiSolar";
+import { ExternalLink } from "./ExternalLink";
 import { describeProvenance, type Provenance } from "./Sourced";
 import { formatAqi, formatDaylight, formatWeather } from "./specimens/Signals";
 
@@ -82,12 +83,8 @@ export function Closing({ t, live, solar, player, track }: ClosingProps) {
         <p className="letter-open">{t.closing.open}</p>
         <p className="caption-note">{t.closing.body}</p>
         <p className="letter-links">
-          <a className="out-link" href={profile.github} target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a className="out-link" href={profile.linkedin} target="_blank" rel="noreferrer">
-            LinkedIn
-          </a>
+          <ExternalLink href={profile.github}>GitHub</ExternalLink>
+          <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
         </p>
         <div className="tune" data-music-control="true">
           <span>{t.music.title}</span>

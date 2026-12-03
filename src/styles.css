@@ -40,9 +40,21 @@
   --ink-3: color-mix(in oklab, var(--ink) 60%, var(--paper));
   --rule: color-mix(in oklab, var(--ink) 22%, var(--paper));
   --pad: clamp(20px, 3.6vw, 60px);
+  /* One type scale, about 1.25 apart; the larger steps grow with the page. */
+  --step--2: 12px;
+  --step--1: 14px;
+  --step-0: 17px;
+  --step-1: clamp(18px, 1.4vw, 22px);
+  --step-2: clamp(20px, 1.8vw, 26px);
+  --step-3: clamp(28px, 3.2vw, 48px);
+  --step-4: clamp(28px, 5.2vw, 64px);
+  --step-5: clamp(52px, 6.4vw, 108px);
   --font: "Recursive Variable", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Vertical rhythm: a section break, and a smaller break inside a section. */
+  --section: clamp(96px, 10vw, 168px);
+  --section-sm: clamp(48px, 5vw, 80px);
   color-scheme: light;
   transition:
     --paper 900ms ease,
@@ -80,7 +92,7 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--font);
-  font-size: 17px;
+  font-size: var(--step-0);
   font-weight: 420;
   line-height: 1.5;
   font-variation-settings:
@@ -238,6 +250,28 @@ ul {
   text-decoration-thickness: 2px;
 }
 
+/* Leaving the site: the arrow says so, the underline waits for the pointer. */
+.out-link[target="_blank"] {
+  text-decoration-color: transparent;
+  transition: text-decoration-color 200ms;
+}
+
+.out-link[target="_blank"]:hover,
+.out-link[target="_blank"]:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.out-arrow {
+  display: inline-block;
+  margin-left: 0.2em;
+  font-weight: 420;
+  transition: transform 200ms var(--ease);
+}
+
+.out-link:hover .out-arrow {
+  transform: translate(2px, -2px);
+}
+
 .text-button:active,
 .out-link:active,
 .masthead-mode:active,
@@ -256,22 +290,21 @@ ul {
   justify-content: space-between;
   gap: 20px;
   padding-block: 26px 0;
-  font-size: 15px;
+  font-size: var(--step--1);
 }
 
 .masthead-name {
-  font-size: 17px;
-  font-weight: 760;
+  font-size: var(--step-0);
+  font-weight: 620;
   letter-spacing: -0.01em;
-  text-decoration: none;
 }
 
 .masthead-tools {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: clamp(14px, 2vw, 28px);
-  white-space: nowrap;
 }
 
 .masthead-links {
@@ -310,20 +343,29 @@ ul {
   flex: none;
 }
 
+/* Navigation sits in a known place, so it goes without underlines until hovered. */
+.masthead-name,
 .masthead-mode span,
 .masthead-lang,
 .masthead-notes,
 .masthead-mail {
   text-decoration: underline;
+  text-decoration-color: transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.24em;
+  transition: text-decoration-color 200ms;
 }
 
+.masthead-name:hover,
 .masthead-mode:hover span,
 .masthead-lang:hover,
 .masthead-notes:hover,
-.masthead-mail:hover {
-  text-decoration-thickness: 2px;
+.masthead-mail:hover,
+.masthead-mode:focus-visible span,
+.masthead-lang:focus-visible,
+.masthead-notes:focus-visible,
+.masthead-mail:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 /* The opening fills the first screen: the sentence and the seal, then paper. */
@@ -336,18 +378,18 @@ ul {
 
 .intro {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-block: clamp(28px, 5vh, 72px);
+  display: grid;
+  gap: 28px 48px;
+  align-items: center;
+  padding-block: 12px 28px;
 }
 
 .intro-text {
-  max-width: 10em;
-  font-size: clamp(48px, 7.4vw, 112px);
-  font-weight: 620;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
+  max-width: 7em;
+  font-size: var(--step-5);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   font-variation-settings:
     "CASL" var(--casl),
@@ -358,7 +400,6 @@ ul {
     --slnt 700ms var(--ease);
 }
 
-
 /* Hover the name and the whole line relaxes into the same hand. */
 .intro-text:hover {
   --casl: 1;
@@ -366,102 +407,9 @@ ul {
 }
 
 .intro-text:lang(zh) {
-  max-width: 12em;
-  font-weight: 560;
+  max-width: 10em;
   line-height: 1.12;
   letter-spacing: 0;
-}
-
-.ink-in {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.24em);
-  filter: blur(5px);
-}
-
-.intro-text:lang(zh) .ink-in:not(.intro-link) {
-  display: inline;
-  transform: none;
-}
-
-.ready .ink-in {
-  animation: ink-in 760ms var(--ease) forwards;
-  animation-delay: calc(var(--i) * 26ms + 140ms);
-}
-
-.ready .intro-text:lang(zh) .ink-in {
-  animation-delay: calc(var(--i) * 120ms + 140ms);
-}
-
-@keyframes ink-in {
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-.intro-line {
-  max-width: 24em;
-  margin: clamp(18px, 2.6vh, 32px) 0 0;
-  padding: 0;
-  border: 0;
-  font-style: normal;
-  font-size: clamp(18px, 1.45vw, 24px);
-  font-weight: 480;
-  line-height: 1.45;
-  letter-spacing: 0;
-  font-variation-settings:
-    "wght" 480,
-    "CASL" 1,
-    "slnt" -8,
-    "MONO" 0;
-}
-
-.intro-line span {
-  display: block;
-}
-
-.intro-cite {
-  margin-top: 0.55em;
-  color: var(--ink-2);
-  font-size: 13px;
-  font-weight: 420;
-  letter-spacing: 0.06em;
-}
-
-.intro-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2em 1.35em;
-  margin-top: clamp(22px, 3vh, 40px);
-  font-size: clamp(17px, 1.35vw, 22px);
-  font-weight: 760;
-}
-
-.intro-link {
-  color: inherit;
-  text-decoration: none;
-  font-weight: 760;
-  padding-inline: 0.06em;
-  margin-inline: -0.06em;
-  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 94% / 100%
-    0.065em;
-  transition:
-    background-size 320ms var(--ease),
-    color 200ms;
-}
-
-.intro-link:hover,
-.intro-link:focus-visible {
-  background-size: 100% 96%;
-  color: var(--paper);
-}
-
-.intro-foot {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: clamp(48px, 9vh, 120px);
 }
 
 @keyframes fade-in {
@@ -485,10 +433,6 @@ ul {
 
 /* Once the line is typed, the seal comes down: it hovers lifted with its
    shadow, drops hard, squashes into the paper, and leaves an ink bloom. */
-.intro-foot {
-  position: relative;
-  --stamp-at: calc(var(--typed-end, 2400ms) + 380ms);
-}
 
 html.js.ready .intro-seal {
   animation: stamp 760ms linear var(--stamp-at) both;
@@ -523,112 +467,7 @@ html.js.ready .intro-seal {
   }
 }
 
-/* Ink squeezed out at the moment of impact. */
-.intro-foot::before {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -0.6em;
-  width: clamp(64px, 7.4vw, 124px);
-  aspect-ratio: 1;
-  border-radius: 14%;
-  background: radial-gradient(closest-side, transparent 62%, color-mix(in oklab, var(--seal) 45%, transparent) 78%, transparent);
-  opacity: 0;
-  transform: rotate(-5deg);
-  pointer-events: none;
-}
-
-.ready .intro-foot::before {
-  animation: ink-bloom 700ms var(--ease) calc(var(--stamp-at) + 380ms);
-}
-
-@keyframes ink-bloom {
-  0% {
-    opacity: 0.9;
-    transform: rotate(-5deg) scale(0.95);
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(-5deg) scale(1.6);
-  }
-}
-
-/* The page takes the hit: a one-pixel thud. */
-.intro {
-  animation: none;
-}
-
-@keyframes thud {
-  35% {
-    transform: translateY(2px);
-  }
-}
-
-/* Groups and chapters */
-
-.group-label {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: clamp(76px, 15vh, 176px);
-  margin-bottom: 20px;
-  color: var(--ink-2);
-  font-size: 15px;
-}
-
-.group-label::before {
-  content: "";
-  width: 40px;
-  height: 1px;
-  background: currentColor;
-}
-
-.group + .group .group-label {
-  margin-top: clamp(40px, 8vh, 96px);
-}
-
-.opening + .group .group-label {
-  margin-top: clamp(28px, 4vh, 56px);
-}
-
-.chapter-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 28px;
-  flex-wrap: wrap;
-  position: relative;
-  padding-top: 14px;
-  font-size: 14.5px;
-}
-
-/* Ballpoint lines: drawn by hand, and drawn in front of you the first time. */
-.scribble {
-  display: block;
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1.3px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-  clip-path: inset(-200% 100% -200% -2%);
-  transition: clip-path 1200ms var(--ease);
-}
-
-.scribble[data-drawn] {
-  clip-path: inset(-200% -2% -200% -2%);
-}
-
-.meta-rule {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 100%;
-  height: 6px;
-}
-
-/* "Moi," is written by a ballpoint in seal red; the type follows the pen. */
+/* "Moi," is written by a ballpoint in seal red; the name is already there. */
 .pen-greeting {
   display: inline-block;
   height: 1.14em;
@@ -676,131 +515,6 @@ html.js.ready .intro-seal {
   white-space: nowrap;
 }
 
-.chapter-kind {
-  font-size: inherit;
-  font-weight: 680;
-}
-
-.chapter-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 22px;
-  color: var(--ink-2);
-}
-
-/* One word, as wide as the page */
-
-.fit-name {
-  position: relative;
-  padding-block: 0.11em 0.07em;
-  font-size: 15.4vw;
-  line-height: 0.82;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  font-variation-settings:
-    "wght" var(--w),
-    "CASL" var(--casl),
-    "slnt" var(--slnt),
-    "MONO" 0;
-  transition:
-    --casl 700ms var(--ease),
-    --slnt 700ms var(--ease);
-  user-select: none;
-}
-
-.fit-name[data-descends] {
-  padding-bottom: 0.2em;
-}
-
-.fit-name a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.fit-text {
-  display: inline-block;
-}
-
-.fit-probe {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 0;
-  overflow: clip;
-  visibility: hidden;
-  pointer-events: none;
-  font-size: 100px;
-  letter-spacing: -0.045em;
-  font-variation-settings:
-    "wght" 900,
-    "CASL" 0,
-    "slnt" 0,
-    "MONO" 0;
-}
-
-.fit-probe-casual {
-  font-variation-settings:
-    "wght" 900,
-    "CASL" 1,
-    "slnt" -6,
-    "MONO" 0;
-}
-
-/* The second project in a group is a headline on the text column, not another poster. */
-@media (min-width: 861px) {
-  .chapter[data-emphasis="follow"] .fit-name {
-    width: calc((100% - clamp(36px, 7vw, 132px)) * 5 / 11);
-  }
-}
-
-/* The chapter you are in loosens up: strict letterforms turn to brush. */
-.chapter[data-current] .fit-name,
-.chapter:hover .fit-name,
-.closing:hover .fit-name {
-  --casl: 1;
-  --slnt: -6;
-}
-
-.chapter-body {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(36px, 7vw, 132px);
-  align-items: start;
-  padding-top: clamp(32px, 5vh, 72px);
-  padding-bottom: clamp(96px, 16vh, 200px);
-}
-
-.chapter-body > * {
-  opacity: 1;
-}
-
-.chapter-pitch {
-  max-width: 22em;
-  font-size: clamp(22px, 1.85vw, 30px);
-  font-weight: 500;
-  line-height: 1.32;
-  letter-spacing: -0.012em;
-  text-wrap: pretty;
-}
-
-:lang(zh) .chapter-pitch {
-  line-height: 1.62;
-  letter-spacing: 0;
-}
-
-.chapter-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px 26px;
-  margin-top: clamp(22px, 3vh, 36px);
-  font-size: 15px;
-}
-
-.chapter-note {
-  color: var(--ink-2);
-}
-
 /* A number with its receipt */
 
 .sourced {
@@ -832,7 +546,7 @@ html.js.ready .intro-seal {
   padding: 5px 10px 6px;
   background: var(--ink);
   color: var(--paper);
-  font-size: 12.5px;
+  font-size: var(--step--2);
   font-variation-settings:
     "MONO" 1,
     "CASL" 0;
@@ -862,7 +576,7 @@ html.js.ready .intro-seal {
   padding-bottom: 12px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--rule);
-  font-size: 13.5px;
+  font-size: var(--step--1);
 }
 
 .lake-cmd {
@@ -916,12 +630,12 @@ html.js .lake[data-running] .lake-typed {
   align-items: center;
   column-gap: 10px;
   padding-block: 4.5px;
-  font-size: 14px;
+  font-size: var(--step--1);
 }
 
 .lake-tier {
   color: var(--ink-3);
-  font-size: 13px;
+  font-size: var(--step--1);
 }
 
 .lake-tier-name {
@@ -971,7 +685,7 @@ html.js .lake[data-running] .lake-typed {
 
 .lake > .text-button {
   margin-top: 18px;
-  font-size: 14.5px;
+  font-size: var(--step--1);
 }
 
 /* Specimen: USEquity, graded lines and an honest gap */
@@ -1039,7 +753,7 @@ html.js .lake[data-running] .lake-typed {
   top: -4px;
   padding-left: 5px;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: var(--step--2);
   font-weight: 640;
   transition: opacity 280ms ease;
 }
@@ -1061,7 +775,7 @@ html.js .lake[data-running] .lake-typed {
   border: 1px solid var(--seal);
   border-top: 0;
   color: var(--seal);
-  font-size: 12.5px;
+  font-size: var(--step--2);
   opacity: 0;
   transition: opacity 600ms ease;
 }
@@ -1085,7 +799,7 @@ html.js .lake[data-running] .lake-typed {
   column-gap: 12px;
   padding-block: 10px;
   border-top: 1px solid var(--rule);
-  font-size: 14.5px;
+  font-size: var(--step--1);
   cursor: default;
 }
 
@@ -1173,7 +887,7 @@ html.js .lake[data-running] .lake-typed {
   top: calc(100% + 0.7rem);
   left: 50%;
   color: var(--ink-2);
-  font-size: 0.86rem;
+  font-size: var(--step--1);
   font-weight: 420;
   letter-spacing: 0;
   line-height: 1.2;
@@ -1189,7 +903,7 @@ html.js .lake[data-running] .lake-typed {
 }
 
 .morph-meaning {
-  font-size: clamp(19px, 1.7vw, 25px);
+  font-size: var(--step-1);
   font-weight: 620;
   opacity: 1;
   transform: none;
@@ -1208,7 +922,7 @@ html.js .lake[data-running] .lake-typed {
   margin-top: 22px;
   padding-top: 14px;
   border-top: 1px solid var(--rule);
-  font-size: 14.5px;
+  font-size: var(--step--1);
 }
 
 .morph-picker .text-button {
@@ -1229,22 +943,12 @@ html.js .lake[data-running] .lake-typed {
 
 /* Specimen: ArkiWatch, three signals with their sources */
 
-.signals-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--rule);
-  font-size: 13.5px;
-}
-
 .signals-step {
-  max-width: 17em;
-  margin-block: clamp(22px, 3.4vh, 34px);
-  font-size: clamp(23px, 2.3vw, 36px);
-  font-weight: 640;
-  line-height: 1.14;
-  letter-spacing: -0.018em;
+  max-width: 18em;
+  margin: 0 0 16px;
+  font-size: var(--step-2);
+  font-weight: 560;
+  line-height: 1.25;
   text-wrap: balance;
 }
 
@@ -1260,7 +964,7 @@ html.js .lake[data-running] .lake-typed {
   gap: 2px 16px;
   padding-block: 11px;
   border-top: 1px solid var(--rule);
-  font-size: 15px;
+  font-size: var(--step--1);
 }
 
 .signal:last-child {
@@ -1283,7 +987,7 @@ html.js .lake[data-running] .lake-typed {
 .signal-source,
 .signal-age {
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: var(--step--2);
   text-align: right;
 }
 
@@ -1308,139 +1012,26 @@ html.js .lake[data-running] .lake-typed {
 
 .aside p {
   max-width: 44em;
-  margin-top: 64px;
+  margin-top: var(--section);
   padding-block: 16px;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
   color: var(--ink-2);
-  font-size: clamp(16px, 1.25vw, 19px);
+  font-size: var(--step-1);
   text-wrap: pretty;
 }
 
 .aside strong {
   color: var(--ink);
-  font-weight: 720;
-}
-
-.closing {
-  margin-top: clamp(88px, 17vh, 200px);
-}
-
-.closing-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr);
-  gap: clamp(36px, 5vw, 96px);
-  padding-top: clamp(22px, 4vh, 44px);
-  padding-bottom: clamp(56px, 10vh, 120px);
-}
-
-.closing-note {
-  margin-top: 14px;
-  color: var(--ink-2);
+  font-weight: 620;
 }
 
 /* The personal lines in the closing share the greeting's hand and seal. */
-.closing .chapter-kind,
-.closing-note,
-.closing-music .small-title {
-  font-variation-settings:
-    "CASL" 1,
-    "slnt" -8,
-    "MONO" 0;
-}
-
-.closing .chapter-kind,
-.closing-music .small-title {
-  color: var(--seal);
-}
-
-.closing-music .player-line span {
-  background: var(--seal);
-}
-
-.small-title {
-  margin-bottom: 14px;
-  color: var(--ink-2);
-  font-size: 14.5px;
-  font-weight: 420;
-}
-
-.player {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px 16px;
-  font-size: 15px;
-}
-
-.player-toggle {
-  appearance: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: none;
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    background-color 200ms,
-    color 200ms;
-}
-
-.player-toggle:hover,
-.player[data-playing] .player-toggle {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.player-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-
-.player-track {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.3;
-}
-
-.player-track strong {
-  font-weight: 720;
-}
-
-.player-track span {
-  color: var(--ink-2);
-}
-
-.player .text-button {
-  grid-column: 2;
-  justify-self: start;
-  font-size: 14.5px;
-}
-
-.player-line {
-  grid-column: 1 / -1;
-  display: block;
-  height: 1px;
-  background: var(--rule);
-}
-
-.player-line span {
-  display: block;
-  width: 0;
-  height: 3px;
-  margin-top: -1px;
-  background: var(--ink);
-}
 
 .ledger {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14.5px;
+  font-size: var(--step--1);
 }
 
 .ledger tr {
@@ -1471,7 +1062,7 @@ html.js .lake[data-running] .lake-typed {
 .ledger td:last-child {
   grid-column: 1 / -1;
   color: var(--ink-2);
-  font-size: 12.5px;
+  font-size: var(--step--2);
   font-weight: 420;
   text-align: left;
 }
@@ -1494,7 +1085,7 @@ html.js .lake[data-running] .lake-typed {
   gap: 6px 24px;
   padding-block: 20px 36px;
   color: var(--ink-2);
-  font-size: 13.5px;
+  font-size: var(--step--1);
 }
 
 .footer::before {
@@ -1507,18 +1098,6 @@ html.js .lake[data-running] .lake-typed {
 
 /* Narrow screens */
 
-@media (max-width: 860px) {
-  .chapter-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
-  }
-
-  .closing-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 44px;
-  }
-}
-
 @media (max-width: 600px) {
   body {
     font-size: 16px;
@@ -1526,39 +1105,6 @@ html.js .lake[data-running] .lake-typed {
 
   .opening {
     min-height: 0;
-  }
-
-  .intro {
-    justify-content: flex-start;
-    padding-top: 18px;
-  }
-
-  .masthead {
-    flex-wrap: wrap;
-    row-gap: 8px;
-    padding-top: 18px;
-  }
-
-  .masthead-tools {
-    flex: 1 0 100%;
-    justify-content: flex-start;
-    gap: 10px 14px;
-  }
-
-  .masthead-mail {
-    display: inline;
-  }
-
-  .masthead-clock {
-    font-size: 13.5px;
-  }
-
-  .intro-foot {
-    margin-top: 36px;
-  }
-
-  .chapter-facts {
-    font-size: 13.5px;
   }
 
   .lake-row {
@@ -1641,16 +1187,6 @@ html.js .lake[data-running] .lake-typed {
 
 /* Almanac: the person beside the catalogue, then one specimen per work. */
 
-.masthead-name {
-  font-weight: 620;
-}
-
-.masthead-tools {
-  flex-wrap: wrap;
-  white-space: normal;
-  justify-content: flex-end;
-}
-
 .masthead-mode,
 .masthead-lang,
 .masthead-notes,
@@ -1663,28 +1199,6 @@ html.js .lake[data-running] .lake-typed {
   min-height: 44px;
 }
 
-.intro {
-  display: grid;
-  gap: 28px 48px;
-  align-items: center;
-  justify-content: stretch;
-  padding-block: 12px 28px;
-}
-
-.intro-text {
-  max-width: 7em;
-  font-size: clamp(52px, 6.4vw, 108px);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.025em;
-}
-
-.intro-text:lang(zh) {
-  max-width: 10em;
-  font-weight: 800;
-  line-height: 1.12;
-}
-
 /* Keep the name whole, so the line breaks after the greeting. */
 .intro-name {
   white-space: nowrap;
@@ -1693,7 +1207,7 @@ html.js .lake[data-running] .lake-typed {
 .sentence {
   max-width: 22em;
   margin-top: clamp(14px, 1.6vw, 24px);
-  font-size: clamp(18px, 1.4vw, 22px);
+  font-size: var(--step-1);
   font-weight: 420;
 }
 
@@ -1713,12 +1227,9 @@ html.js .lake[data-running] .lake-typed {
 
 .index-group p {
   grid-column: 1 / -1;
-}
-
-.index-group p {
   margin: 0;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--step--1);
   font-weight: 420;
 }
 
@@ -1742,7 +1253,7 @@ html.js .lake[data-running] .lake-typed {
 .index-kind {
   display: block;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--step--1);
   font-weight: 420;
 }
 
@@ -1786,7 +1297,7 @@ html.js .lake[data-running] .lake-typed {
   color: var(--seal);
   font-style: normal;
   font-weight: 620;
-  font-size: 13px;
+  font-size: var(--step--1);
 }
 
 .index-split,
@@ -1801,7 +1312,7 @@ html.js .lake[data-running] .lake-typed {
 
 .index-quiet {
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--step--1);
 }
 
 .index-seal {
@@ -1816,7 +1327,7 @@ html.js .lake[data-running] .lake-typed {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "head" "specimen" "caption";
   gap: 28px;
-  padding-top: clamp(96px, 10vw, 168px);
+  padding-top: var(--section);
 }
 
 .chapter-head {
@@ -1832,12 +1343,12 @@ html.js .lake[data-running] .lake-typed {
 .chapter-no {
   grid-row: 1 / span 2;
   color: var(--seal);
-  font-size: 15px;
+  font-size: var(--step--1);
   font-weight: 620;
 }
 
 .chapter-head h2 {
-  font-size: clamp(30px, 3.2vw, 48px);
+  font-size: var(--step-3);
   font-weight: 800;
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -1847,7 +1358,7 @@ html.js .lake[data-running] .lake-typed {
   grid-column: 2;
   margin-top: 6px;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--step--1);
 }
 
 /* Wide screens: the label on the left, the specimen beside it. */
@@ -1895,28 +1406,17 @@ html.js .lake[data-running] .lake-typed {
   min-height: 32px;
 }
 
-.out-arrow {
-  display: inline-block;
-  margin-left: 0.2em;
-  font-weight: 420;
-  text-decoration: none;
-  transition: transform 200ms var(--ease);
-}
-
-.out-link:hover .out-arrow {
-  transform: translate(2px, -2px);
-}
 
 .caption-pitch {
   max-width: 42em;
-  font-size: 17px;
+  font-size: var(--step-0);
   font-weight: 420;
   line-height: 1.5;
 }
 
 .caption-note {
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--step--1);
 }
 
 .spec {
@@ -1947,7 +1447,7 @@ html.js .lake[data-running] .lake-typed {
 
 .source-ref {
   color: var(--seal);
-  font-size: 11px;
+  font-size: var(--step--2);
   font-weight: 620;
   text-decoration: none;
   vertical-align: super;
@@ -1955,24 +1455,11 @@ html.js .lake[data-running] .lake-typed {
   margin-left: 2px;
 }
 
-.signals-step {
-  max-width: 18em;
-  margin: 0 0 16px;
-  font-size: clamp(20px, 1.8vw, 26px);
-  font-weight: 560;
-  line-height: 1.25;
-  letter-spacing: 0;
-}
-
-.aside strong {
-  font-weight: 620;
-}
-
 .letter {
   display: grid;
   justify-items: start;
   gap: 4px;
-  padding-top: 64px;
+  padding-top: var(--section-sm);
 }
 
 .letter-verse {
@@ -1981,7 +1468,7 @@ html.js .lake[data-running] .lake-typed {
   padding: 0;
   border: 0;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--step--1);
   font-weight: 420;
   font-style: normal;
   letter-spacing: 0;
@@ -1993,13 +1480,13 @@ html.js .lake[data-running] .lake-typed {
 
 .salute {
   color: var(--seal);
-  font-size: 17px;
+  font-size: var(--step-0);
   font-weight: 620;
 }
 
 .mail {
   max-width: 100%;
-  font-size: clamp(28px, 5.2vw, 64px);
+  font-size: var(--step-4);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: 0;
@@ -2010,7 +1497,7 @@ html.js .lake[data-running] .lake-typed {
 .letter-open {
   max-width: 28em;
   margin-top: 8px;
-  font-size: 18px;
+  font-size: var(--step-1);
   font-weight: 420;
 }
 
@@ -2032,18 +1519,18 @@ html.js .lake[data-running] .lake-typed {
 }
 
 .sources {
-  padding-top: 48px;
+  padding-top: var(--section-sm);
 }
 
 .sources h2 {
   margin-bottom: 8px;
-  font-size: 18px;
+  font-size: var(--step-1);
   font-weight: 620;
 }
 
 .ledger th sup {
   color: var(--seal);
-  font-size: 11px;
+  font-size: var(--step--2);
 }
 
 @media (min-width: 900px) {
@@ -2053,13 +1540,42 @@ html.js .lake[data-running] .lake-typed {
 }
 
 @media (max-width: 720px) {
+  /* Two lines: who and where to go, then Helsinki and the switches. */
   .masthead {
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "name links links"
+      "clock mode lang";
+    align-items: center;
+    gap: 0 16px;
+    padding-top: 10px;
   }
 
   .masthead-tools {
-    flex: 1 0 100%;
-    justify-content: flex-start;
+    display: contents;
+  }
+
+  .masthead-name {
+    grid-area: name;
+  }
+
+  .masthead-links {
+    grid-area: links;
+    justify-self: end;
+    gap: 16px;
+  }
+
+  .masthead-clock {
+    grid-area: clock;
+  }
+
+  .masthead-mode {
+    grid-area: mode;
+  }
+
+  .masthead-lang {
+    grid-area: lang;
   }
 
   .index-mark {
@@ -2073,7 +1589,7 @@ html.js .lake[data-running] .lake-typed {
   }
 
   .mail {
-    font-size: 28px;
+    font-size: var(--step-3);
   }
 
   .spec {
@@ -2108,7 +1624,7 @@ html.js .lake[data-running] .lake-typed {
 .notes-title,
 .note h1 {
   max-width: 20em;
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: var(--step-3);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: 0;
@@ -2138,11 +1654,11 @@ html.js .lake[data-running] .lake-typed {
   gap: 2px;
   padding-top: 0.35em;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--step--1);
 }
 
 .note-row-lang {
-  font-size: 13px;
+  font-size: var(--step--1);
 }
 
 .note-list li:last-child .note-row {
@@ -2151,7 +1667,7 @@ html.js .lake[data-running] .lake-typed {
 
 .note-row-title {
   display: block;
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: var(--step-2);
   font-weight: 620;
   line-height: 1.2;
   text-decoration: underline;
@@ -2167,7 +1683,7 @@ html.js .lake[data-running] .lake-typed {
   display: block;
   margin-top: 4px;
   color: var(--ink-2);
-  font-size: 15px;
+  font-size: var(--step--1);
   font-weight: 420;
   line-height: 1.45;
 }
@@ -2179,7 +1695,7 @@ html.js .lake[data-running] .lake-typed {
 .note-meta {
   margin-top: 10px;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: var(--step--1);
 }
 
 .note-section {
@@ -2187,7 +1703,7 @@ html.js .lake[data-running] .lake-typed {
 }
 
 .note-section h2 {
-  font-size: 18px;
+  font-size: var(--step-1);
   font-weight: 620;
   line-height: 1.3;
 }
@@ -2195,7 +1711,7 @@ html.js .lake[data-running] .lake-typed {
 .note-section p {
   max-width: 40em;
   margin-top: 0.8em;
-  font-size: 17px;
+  font-size: var(--step-0);
   font-weight: 420;
   line-height: 1.65;
 }
