@@ -3,10 +3,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { FINNISH_WORDS, LAKE_TIERS, copy, projects } from "./content";
 import { LANG_STORAGE_KEY } from "./hooks/useLang";
+import { notes } from "./notes";
 import { THEME_STORAGE_KEY } from "./lib/theme";
 
 afterEach(() => {
   window.localStorage.clear();
+  window.history.pushState({}, "", "/");
   delete document.documentElement.dataset.theme;
 });
 
@@ -28,6 +30,8 @@ describe("content", () => {
 
   it("keeps the opening to a greeting, in both languages", () => {
     expect(copy.en.introLead).toBe("Moi, I'm Chao.");
+    expect(copy.en.introSentence).toBe("Data tools that show their sources.");
+    expect(copy.zh.introSentence).toBe("数据工具，每个数字都标得出处。");
     expect(copy.en.introVerse).toEqual([
       "Tell all the truth but tell it slant —",
     ]);
@@ -44,8 +48,16 @@ describe("page", () => {
       "Moi, I'm Chao.",
     );
     expect(
+      screen.getByText("Data tools that show their sources."),
+    ).toBeInTheDocument();
+    expect(
       screen.getByText("Tell all the truth but tell it slant —"),
     ).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: "Notes", exact: true })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
 
     const nav = screen.getByRole("navigation", { name: "Projects" });
     for (const project of projects) {
@@ -69,13 +81,17 @@ describe("page", () => {
     expect(github).toContain("https://github.com/rootSunc/ArkiWatch");
     expect(github.join(" ")).not.toMatch(/USEquity|Suomeksi/);
     expect(screen.getAllByText(/isn't public yet/)).toHaveLength(2);
+    expect(screen.getByText("Not public yet")).toBeInTheDocument();
   });
 
   it("labels an unfetched star count as a dated snapshot", () => {
     render(<App />);
 
-    const row = screen.getByRole("rowheader", { name: "CNEquity stars" }).closest("tr")!;
+    const row = screen
+      .getByRole("rowheader", { name: /CNEquity stars and forks/ })
+      .closest("tr")!;
     expect(row).toHaveTextContent("1,033");
+    expect(row).toHaveTextContent("115");
     expect(row).toHaveTextContent("api.github.com · snapshot · 2026-11-14");
   });
 
@@ -112,6 +128,71 @@ describe("page", () => {
     fireEvent.click(toggle());
     expect(toggle()).toHaveAccessibleName(/Sky/);
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it("opens an empty notes room from the masthead", () => {
+    expect(notes).toHaveLength(0);
+    window.history.pushState({}, "", "/notes");
+    render(<App />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Notes I keep.",
+    );
+    expect(screen.getByRole("link", { name: "Notes", exact: true })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
+    expect(
+      screen.queryByRole("heading", { level: 2, name: "CNEquity" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pause" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "切换到中文" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "留下来的几篇。",
+    );
+    expect(screen.getByRole("link", { name: "随笔" })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
+  });
+
+  it("keeps an unknown address on the same paper", () => {
+    window.history.pushState({}, "", "/not-a-page");
+    render(<App />);
+
+    expect(document.title).toBe("No such page. — Chao Sun");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "No such page.",
+    );
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "All notes" })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
+    expect(
+      screen.queryByRole("heading", { level: 2, name: "CNEquity" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Pause" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "切换到中文" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "没有这一页。",
+    );
+    expect(document.title).toBe("没有这一页。 — Chao Sun");
+  });
+
+  it("says when a note does not exist", () => {
+    window.history.pushState({}, "", "/notes/not-a-note");
+    render(<App />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "No such note.",
+    );
+    expect(screen.getByRole("link", { name: "All notes" })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
   });
 
   it("lets the reader pick which Finnish word to take apart", () => {

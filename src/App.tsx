@@ -1,14 +1,18 @@
 import { useEffect } from "react";
-import { Chapter } from "./components/Chapter";
+import { Chapter, type SpecRow } from "./components/Chapter";
 import { Closing } from "./components/Closing";
 import { Intro } from "./components/Intro";
 import { Masthead } from "./components/Masthead";
-import { Sourced } from "./components/Sourced";
+import { MissingPage, NoteMissing, NotePage, NotesList } from "./components/Notes";
+import { SourceRef, Sourced } from "./components/Sourced";
 import { LakeGrid } from "./components/specimens/LakeGrid";
 import { Morphology } from "./components/specimens/Morphology";
 import { Signals } from "./components/specimens/Signals";
 import { TierLine } from "./components/specimens/TierLine";
-import { copy, projects, type GroupId, type ProjectId } from "./content";
+import { copy, projects, type ProjectId } from "./content";
+import { notes } from "./notes";
+import { noteNeighbors } from "./notes/order";
+import { parseRoute } from "./notes/route";
 import { MUSIC_LIBRARY } from "./data/musicLibrary";
 import { useHelsinki } from "./hooks/useHelsinki";
 import { useLang } from "./hooks/useLang";
@@ -16,8 +20,6 @@ import { useLiveSources } from "./hooks/useLiveSources";
 import { useMusicPlayer } from "./hooks/useMusicPlayer";
 import { useTheme } from "./hooks/useTheme";
 import { duskGlow, nightGlow } from "./lib/theme";
-
-const GROUPS: readonly GroupId[] = ["markets", "finland"];
 
 export default function App() {
   const { lang, toggleLang } = useLang();
@@ -38,39 +40,61 @@ export default function App() {
     root.setProperty("--night", night.toFixed(3));
   }, [solar.altitudeDeg, solar.azimuthDeg]);
 
-  // The site used to have /projects and /notes. Old links land on the page.
+  const route = parseRoute(window.location.pathname);
+  const home = route.name === "home" || route.name === "projects";
+  const openNote =
+    route.name === "note" ? noteNeighbors(notes, route.id) : null;
+
+  // /projects is an old address. /notes is the essays, so it stays.
   useEffect(() => {
-    const path = window.location.pathname.replace(/\/$/, "");
-    if (path === "/projects" || path === "/notes") {
-      window.history.replaceState({}, "", "/");
-      if (path === "/projects") {
-        document.getElementById(projects[0].id)?.scrollIntoView();
-      }
+    if (route.name !== "projects") return;
+    window.history.replaceState({}, "", "/");
+    document.getElementById(projects[0].id)?.scrollIntoView();
+  }, [route.name]);
+
+  useEffect(() => {
+    const base = "Chao Sun";
+    if (route.name === "notes") {
+      document.title = `${t.notes} — ${base}`;
+      return;
     }
-  }, []);
+    if (route.name === "note") {
+      document.title = `${openNote ? openNote.note.title : t.notesMissing} — ${base}`;
+      return;
+    }
+    if (route.name === "missing") {
+      document.title = `${t.missingLead} — ${base}`;
+      return;
+    }
+    document.title = "Chao Sun — data tools that show their sources";
+  }, [openNote, route.name, t.missingLead, t.notes, t.notesMissing]);
 
   const number = (value: number | null) =>
     value === null ? "—" : value.toLocaleString("en-US");
 
-  const counts: Partial<Record<ProjectId, React.ReactNode>> = {
-    cnequity: (
-      <span>
-        <Sourced provenance={live.cneStars} t={t}>
-          {number(live.cneStars.value)} {t.stars}
-        </Sourced>
-        {" · "}
-        <Sourced provenance={live.cneForks} t={t}>
-          {number(live.cneForks.value)} {t.forks}
-        </Sourced>
-      </span>
+  const countRow = (
+    label: string,
+    value: number | null,
+    provenance: (typeof live)[keyof typeof live],
+    source: number,
+  ): SpecRow => ({
+    label,
+    value: (
+      <>
+        <Sourced provenance={provenance} t={t}>
+          {number(value)}
+        </Sourced>{" "}
+        <SourceRef n={source} />
+      </>
     ),
-    arkiwatch: (
-      <span>
-        <Sourced provenance={live.arkiStars} t={t}>
-          {number(live.arkiStars.value)} {t.stars}
-        </Sourced>
-      </span>
-    ),
+  });
+
+  const extras: Partial<Record<ProjectId, readonly SpecRow[]>> = {
+    cnequity: [
+      countRow(t.stars, live.cneStars.value, live.cneStars, 1),
+      countRow(t.forks, live.cneForks.value, live.cneForks, 1),
+    ],
+    arkiwatch: [countRow(t.stars, live.arkiStars.value, live.arkiStars, 5)],
   };
 
   const specimens: Record<ProjectId, React.ReactNode> = {
@@ -80,51 +104,85 @@ export default function App() {
     arkiwatch: <Signals t={t} live={live} solar={solar} />,
   };
 
+  const masthead = (
+    <Masthead
+      t={t}
+      helsinkiTime={solar.helsinkiTimeLabel}
+      weather={live.weather}
+      mode={mode}
+      onCycleMode={cycleMode}
+      onToggleLang={toggleLang}
+    />
+  );
+
   return (
     <>
-      <a className="skip-link" href={`#${projects[0].id}`}>
-        {t.skip}
+      <a
+        className="skip-link"
+        href={
+          home ? `#${projects[0].id}` : route.name === "missing" ? "#missing-title" : "#notes-title"
+        }
+      >
+        {home ? t.skip : route.name === "missing" ? t.missingSkip : t.notesSkip}
       </a>
 
       <main>
-        <div className="opening">
-          <Masthead
-            t={t}
-            helsinkiTime={solar.helsinkiTimeLabel}
-            mode={mode}
-            onCycleMode={cycleMode}
-            onToggleLang={toggleLang}
-          />
-          <Intro t={t} lang={lang} />
-        </div>
+        {home ? (
+          <>
+            <div className="opening">
+              {masthead}
+              <Intro t={t} lang={lang} live={live} solar={solar} />
+            </div>
 
-        {GROUPS.map((group) => (
-          <section key={group} className="group" aria-label={t.groups[group]}>
-            <p className="group-label wrap">
-              <span>{t.groups[group]}</span>
-            </p>
-            {projects
-              .filter((project) => project.group === group)
-              .map((project, index) => (
-                <Chapter
-                  key={project.id}
-                  project={project}
-                  emphasis={index === 0 ? "poster" : "follow"}
-                  lang={lang}
-                  counts={counts[project.id]}
-                  specimen={specimens[project.id]}
-                />
+            {projects.map((project) => (
+              <Chapter
+                key={project.id}
+                project={project}
+                lang={lang}
+                t={t}
+                extra={extras[project.id]}
+                specimen={specimens[project.id]}
+              />
+            ))}
+
+            <aside className="aside wrap">
+              <p>
+                <strong>{t.aside.lead}</strong> {t.aside.body}
+              </p>
+            </aside>
+
+            <Closing t={t} live={live} solar={solar} player={player} track={track} />
+
+            <audio
+              aria-label={t.music.title}
+              ref={player.audioRef}
+              onEnded={() => player.selectRelativeTrack(1)}
+              preload="auto"
+              playsInline
+            >
+              {track.sources.map((source) => (
+                <source key={source.src} {...source} />
               ))}
-          </section>
-        ))}
-
-        <aside className="aside wrap">
-          <p>
-            <strong>{t.aside.lead}</strong> {t.aside.body}
-          </p>
-        </aside>
-
-        <Closing t={t} live={live} solar={solar} player={player} track={track} />
+            </audio>
+          </>
+        ) : (
+          <>
+            {masthead}
+            {route.name === "notes" && <NotesList notes={notes} t={t} />}
+            {route.name === "note" &&
+              (openNote ? (
+                <NotePage
+                  note={openNote.note}
+                  newer={openNote.newer}
+                  older={openNote.older}
+                  t={t}
+                />
+              ) : (
+                <NoteMissing t={t} />
+              ))}
+            {route.name === "missing" && <MissingPage t={t} />}
+          </>
+        )}
       </main>
 
       <footer className="footer wrap">
@@ -133,18 +191,6 @@ export default function App() {
           {t.footer.set} {t.footer.sky}
         </span>
       </footer>
-
-      <audio
-        aria-label={t.music.title}
-        ref={player.audioRef}
-        onEnded={() => player.selectRelativeTrack(1)}
-        preload="auto"
-        playsInline
-      >
-        {track.sources.map((source) => (
-          <source key={source.src} {...source} />
-        ))}
-      </audio>
     </>
   );
 }

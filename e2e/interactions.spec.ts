@@ -24,7 +24,7 @@ test("the intro sentence navigates to each chapter", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("giant names fit the page width without overflowing it", async ({ page }) => {
+test("the page and the address stay inside the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto("/");
   await waitForStablePage(page);
@@ -35,27 +35,69 @@ test("giant names fit the page width without overflowing it", async ({ page }) =
   });
   expect(overflow).toBeLessThanOrEqual(0);
 
-  const widths = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>(".fit-name")].map((name) => ({
-      room: name.clientWidth,
-      text: name.querySelector(".fit-text")!.getBoundingClientRect().width,
-    })),
-  );
-  expect(widths).toHaveLength(5);
-  for (const { room, text } of widths) {
-    expect(text).toBeLessThanOrEqual(room + 1);
-  }
+  const mail = await page.locator(".mail").boundingBox();
+  expect(mail!.width).toBeLessThanOrEqual(1280);
 });
 
-test("old /projects and /notes links land on the single page", async ({ page }) => {
+test("old /projects links land on the single page", async ({ page }) => {
   await page.goto("/projects");
   await expect(page).toHaveURL(/\/$/);
   await expect(
     page.getByRole("heading", { level: 2, name: "CNEquity" }),
   ).toBeVisible();
+});
 
+test("the notes room stays on /notes", async ({ page }) => {
   await page.goto("/notes");
+  await expect(page).toHaveURL(/\/notes$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Notes I keep." }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Notes", exact: true })).toHaveAttribute(
+    "href",
+    "/notes",
+  );
+
+  const rss = await page.request.get("/notes/rss.xml");
+  expect(rss.ok()).toBeTruthy();
+  expect(await rss.text()).toContain("<rss");
+
+  const map = await page.request.get("/sitemap.xml");
+  expect(map.ok()).toBeTruthy();
+  const xml = await map.text();
+  expect(xml).toContain("<loc>https://chaosun.xyz/</loc>");
+  expect(xml).toContain("<loc>https://chaosun.xyz/notes</loc>");
+
+  const robots = await page.request.get("/robots.txt");
+  expect(await robots.text()).toContain(
+    "Sitemap: https://chaosun.xyz/sitemap.xml",
+  );
+});
+
+test("a wrong address stays on the same paper", async ({ page }) => {
+  await page.goto("/not-a-page");
+  await expect(page).toHaveURL(/\/not-a-page$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "No such page." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Moi, I'm Chao." }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pause" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Notes", exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Moi, I'm Chao." }),
+  ).toBeVisible();
+
+  const missing = await page.request.get("/404.html");
+  expect(missing.ok()).toBeTruthy();
+  const html = await missing.text();
+  expect(html).toContain("No such page. — Chao Sun");
+  expect(html).toContain('name="robots" content="noindex"');
+  expect(html).not.toContain('rel="canonical"');
 });
 
 test("language, theme, the lake, the word picker and the clipboard", async ({

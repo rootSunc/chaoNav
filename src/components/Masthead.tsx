@@ -1,9 +1,12 @@
 import { profile, type Copy } from "../content";
+import type { Reading, Weather } from "../hooks/useLiveSources";
 import type { ThemeMode } from "../lib/theme";
+import { formatTemp } from "./specimens/Signals";
 
 type MastheadProps = {
   readonly t: Copy;
   readonly helsinkiTime: string;
+  readonly weather: Reading<Weather>;
   readonly mode: ThemeMode;
   readonly onCycleMode: () => void;
   readonly onToggleLang: () => void;
@@ -32,6 +35,7 @@ function ModeGlyph({ mode }: { readonly mode: ThemeMode }) {
 export function Masthead({
   t,
   helsinkiTime,
+  weather,
   mode,
   onCycleMode,
   onToggleLang,
@@ -46,6 +50,7 @@ export function Masthead({
       <div className="masthead-tools">
         <span className="masthead-clock">
           {t.helsinki} <span className="mono">{helsinkiTime}</span>
+          {weather.value ? ` · ${formatTemp(weather.value.tempC)}` : ""}
         </span>
         <button
           type="button"
@@ -65,9 +70,14 @@ export function Masthead({
         >
           {t.langSwitch}
         </button>
-        <a className="masthead-mail" href={`mailto:${profile.email}`}>
-          {t.email}
-        </a>
+        <span className="masthead-links">
+          <a className="masthead-notes" href="/notes">
+            {t.notes}
+          </a>
+          <a className="masthead-mail" href={`mailto:${profile.email}`}>
+            {t.email}
+          </a>
+        </span>
       </div>
     </header>
   );

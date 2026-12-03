@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Copy } from "../../content";
 import type { LiveSources, Reading } from "../../hooks/useLiveSources";
 import { formatMinutesAsClock, type HelsinkiSolarState } from "../../lib/helsinkiSolar";
+import { SourceRef } from "../Sourced";
 
 type SignalsProps = {
   readonly t: Copy;
@@ -12,6 +13,14 @@ type SignalsProps = {
 const MINUS = "−";
 const signed = (value: number) =>
   `${value < 0 ? MINUS : ""}${Math.abs(value).toFixed(1)}`;
+
+export function formatTemp(tempC: number) {
+  return `${signed(tempC)} °C`;
+}
+
+export function formatTempMark(tempC: number) {
+  return `${signed(tempC)}°`;
+}
 
 export function formatWeather(
   weather: { tempC: number; windMs: number },
@@ -78,11 +87,6 @@ export function Signals({ t, live, solar }: SignalsProps) {
 
   return (
     <div className="signals">
-      <p className="signals-head mono">
-        <span>{t.signals.title}</span>
-        <span>{solar.helsinkiTimeLabel}</span>
-      </p>
-
       {nextStep && <p className="signals-step">{nextStep}</p>}
 
       <dl className="signals-rows">
@@ -90,6 +94,7 @@ export function Signals({ t, live, solar }: SignalsProps) {
           <dt>{t.signals.weather}</dt>
           <dd className="signal-value" key={live.weather.state}>
             {live.weather.value ? formatWeather(live.weather.value, t) : "—"}
+            <SourceRef n={2} />
           </dd>
           <dd className="signal-source mono">Open-Meteo</dd>
           <dd className="signal-age mono">
@@ -100,6 +105,7 @@ export function Signals({ t, live, solar }: SignalsProps) {
           <dt>{t.signals.air}</dt>
           <dd className="signal-value" key={live.aqi.state}>
             {live.aqi.value !== null ? formatAqi(live.aqi.value, t) : "—"}
+            <SourceRef n={3} />
           </dd>
           <dd className="signal-source mono">Open-Meteo · CAMS</dd>
           <dd className="signal-age mono">
@@ -108,7 +114,10 @@ export function Signals({ t, live, solar }: SignalsProps) {
         </div>
         <div className="signal">
           <dt>{t.signals.daylight}</dt>
-          <dd className="signal-value">{formatDaylight(solar)}</dd>
+          <dd className="signal-value">
+            {formatDaylight(solar)}
+            <SourceRef n={4} />
+          </dd>
           <dd className="signal-source mono">60.17°N 24.94°E</dd>
           <dd className="signal-age mono">
             <span className="signal-fresh" data-state="computed">

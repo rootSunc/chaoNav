@@ -14,15 +14,21 @@ test("phone layout stacks without horizontal scroll", async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Email" })).toBeHidden();
+  await page.setViewportSize({ width: 320, height: 700 });
+  const narrow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(narrow).toBeLessThanOrEqual(0);
 
-  const body = page.locator(".chapter-body").first();
-  const [text, specimen] = await Promise.all([
-    body.locator(".chapter-text").boundingBox(),
-    body.locator(".specimen").boundingBox(),
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Email" })).toBeVisible();
+
+  const chapter = page.locator(".chapter").first();
+  const [specimen, caption] = await Promise.all([
+    chapter.locator(".specimen").boundingBox(),
+    chapter.locator(".caption").boundingBox(),
   ]);
-  expect(specimen!.y).toBeGreaterThan(text!.y + text!.height - 1);
+  expect(caption!.y).toBeGreaterThan(specimen!.y + specimen!.height - 1);
 });
 
 test("touch works for the theme, language and word picker", async ({ page }) => {

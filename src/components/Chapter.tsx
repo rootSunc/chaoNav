@@ -1,75 +1,54 @@
 import type { ReactNode } from "react";
-import type { Lang, Project } from "../content";
-import { useCentered, useSeen } from "../hooks/useInView";
-import { FitName } from "./FitName";
-import { Scribble, seedOf } from "./Scribble";
+import type { Copy, Lang, Project } from "../content";
+
+export type SpecRow = {
+  readonly label: string;
+  readonly value: ReactNode;
+};
 
 type ChapterProps = {
   readonly project: Project;
   readonly lang: Lang;
-  /** Poster names span the page. Follow names sit on the text column. */
-  readonly emphasis: "poster" | "follow";
-  /** Sourced star and fork counts, when the repository is public. */
-  readonly counts?: ReactNode;
+  readonly t: Copy;
   readonly specimen: ReactNode;
+  /** Live counts and other rows that belong on this work's receipt. */
+  readonly extra?: readonly SpecRow[];
 };
 
-export function Chapter({
-  project,
-  lang,
-  emphasis,
-  counts,
-  specimen,
-}: ChapterProps) {
-  const [bodyRef, seen] = useSeen<HTMLDivElement>();
-  const [chapterRef, current] = useCentered<HTMLElement>();
-  const facts = [...project.stack, ...(project.license ? [project.license] : [])];
-
+export function Chapter({ project, lang, t, specimen, extra = [] }: ChapterProps) {
   return (
-    <article
-      className="chapter wrap"
-      aria-labelledby={project.id}
-      ref={chapterRef}
-      data-current={current ? "true" : undefined}
-      data-emphasis={emphasis}
-    >
-      <header className="chapter-meta">
-        <Scribble className="meta-rule" seed={seedOf(project.id)} />
-        <p className="chapter-kind">{project.kind[lang]}</p>
-        <p className="chapter-facts">
-          {counts}
-          <span>{facts.join(" · ")}</span>
-        </p>
-      </header>
-
-      <FitName id={project.id} text={project.name} />
-
-      <div
-        className="chapter-body"
-        ref={bodyRef}
-        data-seen={seen ? "true" : undefined}
-      >
-        <div className="chapter-text">
-          <p className="chapter-pitch">{project.pitch[lang]}</p>
-          <p className="chapter-links">
-            {project.links.map((link) => (
-              <a
-                key={link.href}
-                className="out-link"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {link.label[lang]}
-              </a>
-            ))}
-            {project.note && (
-              <span className="chapter-note">{project.note[lang]}</span>
-            )}
-          </p>
-        </div>
-
-        <figure className="specimen">{specimen}</figure>
+    <article className="chapter wrap" id={project.id} aria-labelledby={`${project.id}-title`}>
+      <figure className="specimen">{specimen}</figure>
+      <div className="caption">
+        <h2 id={`${project.id}-title`}>{project.name}</h2>
+        <p className="caption-pitch">{project.pitch[lang]}</p>
+        <dl className="spec">
+          {project.license && (
+            <>
+              <dt>{t.spec.license}</dt>
+              <dd>{project.license}</dd>
+            </>
+          )}
+          <dt>{t.spec.stack}</dt>
+          <dd>{project.stack.join(", ")}</dd>
+          {project.links.map((link) => (
+            <div className="spec-pair" key={link.href}>
+              <dt>{link.label[lang]}</dt>
+              <dd>
+                <a className="out-link" href={link.href} target="_blank" rel="noreferrer">
+                  {link.label[lang]}
+                </a>
+              </dd>
+            </div>
+          ))}
+          {extra.map((row) => (
+            <div className="spec-pair" key={row.label}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {project.note && <p className="caption-note">{project.note[lang]}</p>}
       </div>
     </article>
   );

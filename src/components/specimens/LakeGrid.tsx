@@ -79,6 +79,7 @@ export function LakeGrid({ t }: { readonly t: Copy }) {
                     className="lake-cell"
                     data-on={order < filled ? "true" : undefined}
                     data-fresh={order === filled - 1 && filled < TOTAL ? "true" : undefined}
+                    data-seal={order === TOTAL - 1 && filled >= TOTAL ? "true" : undefined}
                     data-pointed={pointed === label ? "true" : undefined}
                     onPointerEnter={() => setPointed(label)}
                     onPointerDown={() => setPointed(label)}

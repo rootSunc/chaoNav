@@ -23,6 +23,16 @@ export function describeProvenance(
   return `${source} · ${t.ledger[state]}${when ? ` · ${when}` : ""}`;
 }
 
+/** A superscript that jumps to the receipt for this number. */
+export function SourceRef({ n }: { readonly n: number }) {
+  return (
+    <a className="source-ref" href="#sources">
+      <span className="visually-hidden">Source </span>
+      {n}
+    </a>
+  );
+}
+
 type SourcedProps = {
   readonly provenance: Provenance;
   readonly t: Copy;

@@ -6,6 +6,7 @@ import "./styles.css";
 
 // Hold the opening until the typeface is in, so nothing redraws mid-entrance.
 const root = document.documentElement;
+root.classList.add("js");
 const ready = () => root.classList.add("ready");
 void document.fonts.load('900 1em "Recursive Variable"').then(ready, ready);
 window.setTimeout(ready, 1800);
