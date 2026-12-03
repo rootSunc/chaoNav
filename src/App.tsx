@@ -134,9 +134,10 @@ export default function App() {
               <Intro t={t} lang={lang} live={live} solar={solar} />
             </div>
 
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <Chapter
                 key={project.id}
+                number={index + 1}
                 project={project}
                 lang={lang}
                 t={t}

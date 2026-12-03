@@ -32,52 +32,21 @@ export function Intro({ t, lang, live, solar }: IntroProps) {
       : text.split(/(?<=[，。：；])/).filter(Boolean);
 
   const lead = pieces(t.introLead);
-  const TYPE_START_MS = 1650;
-  const CARET_LINGER_MS = 1100;
-  const typeOut = (text: string) => {
-    const chars = [...text];
-    const at: number[] = [];
-    let ms = TYPE_START_MS;
-    chars.forEach((char, i) => {
-      at.push(ms);
-      ms += char === " " ? 140 : 62 + ((i * 37) % 5) * 13;
-    });
-    const end = at[at.length - 1] ?? TYPE_START_MS;
-    const nodes = chars.map((char, i) => {
-      if (char === " ") return " ";
-      const next = at.slice(i + 1).find((_, j) => chars[i + 1 + j] !== " ");
-      const last = next === undefined;
-      return (
-        <span
-          key={i}
-          className={last ? "type-ch type-last" : "type-ch"}
-          style={
-            {
-              "--d": `${at[i]}ms`,
-              "--life": `${(last ? end + CARET_LINGER_MS : next) - at[i]}ms`,
-            } as CSSProperties
-          }
-        >
-          {char}
-        </span>
-      );
-    });
-    return { nodes, end };
-  };
   const body = lead.slice(1).join("");
-  const typed = typeOut(body.trimStart());
+  // The pen writes the greeting; the name is on the page from the start.
+  const PEN_DONE_MS = 1650;
 
   return (
     <section
       className="intro wrap"
       aria-labelledby="intro-text"
-      style={{ "--typed-end": `${typed.end}ms` } as CSSProperties}
+      style={{ "--typed-end": `${PEN_DONE_MS}ms` } as CSSProperties}
     >
       <div className="who">
         <h1 id="intro-text" className="intro-text" key={lang}>
           <PenGreeting text={lead[0]} />
           {/^\s/.test(body) ? " " : null}
-          <span className="typed">{typed.nodes}</span>
+          <span className="intro-name">{body.trimStart()}</span>
         </h1>
         <p className="sentence">{t.introSentence}</p>
       </div>

@@ -155,8 +155,8 @@ export const copy = {
       markets: "For the markets I study",
       finland: "For the country I moved to",
     },
-    stars: "stars",
-    forks: "forks",
+    stars: "Stars",
+    forks: "Forks",
     copied: "Copied",
     aside: {
       lead: "Not open yet: EquityLab.",

@@ -6,3 +6,13 @@ dist/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local agent state and instruction files
+.claude/
+.cursor/
+.agents/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+AGENT.md
+GEMINI.md
