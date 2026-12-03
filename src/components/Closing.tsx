@@ -5,6 +5,7 @@ import type { useMusicPlayer } from "../hooks/useMusicPlayer";
 import type { LiveSources } from "../hooks/useLiveSources";
 import type { HelsinkiSolarState } from "../lib/helsinkiSolar";
 import { ExternalLink } from "./ExternalLink";
+import { MusicPlayer } from "./MusicPlayer";
 import { describeProvenance, type Provenance } from "./Sourced";
 import { formatAqi, formatDaylight, formatWeather } from "./specimens/Signals";
 
@@ -67,44 +68,37 @@ export function Closing({ t, live, solar, player, track }: ClosingProps) {
   return (
     <>
       <section className="letter wrap" aria-labelledby="closing-title">
-        <blockquote className="letter-verse" lang="en">
-          {t.introVerse[0]}
-          <span>{t.introCite}</span>
-        </blockquote>
-        <h2 id="closing-title" className="salute">
-          {t.closing.title}
-        </h2>
-        <a className="mail" href={`mailto:${profile.email}`}>
-          {profile.email}
-        </a>
-        <button type="button" className="text-button" onClick={copyEmail}>
-          <span aria-live="polite">{copied ? t.copied : t.closing.copyEmail}</span>
-        </button>
-        <p className="letter-open">{t.closing.open}</p>
-        <p className="caption-note">{t.closing.body}</p>
-        <p className="letter-links">
-          <ExternalLink href={profile.github}>GitHub</ExternalLink>
-          <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
-        </p>
-        <div className="tune" data-music-control="true">
-          <span>{t.music.title}</span>
-          <span className="tune-track">
-            <strong>{track.composer}</strong> {track.title}
-          </span>
-          <button type="button" className="text-button" onClick={player.togglePlaying}>
-            {player.isPlaying ? t.music.pause : t.music.play}
+        <div className="letter-body">
+          <blockquote className="letter-verse" lang="en">
+            {t.introVerse[0]}
+            <span>{t.introCite}</span>
+          </blockquote>
+          <h2 id="closing-title" className="salute">
+            {t.closing.title}
+          </h2>
+          <a className="mail" href={`mailto:${profile.email}`}>
+            {profile.email}
+          </a>
+          <button type="button" className="text-button" onClick={copyEmail}>
+            <span aria-live="polite">
+              {copied ? t.copied : t.closing.copyEmail}
+            </span>
           </button>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => player.selectRelativeTrack(1)}
-          >
-            {t.music.next}
-          </button>
+          <p className="letter-open">{t.closing.open}</p>
+          <p className="caption-note">{t.closing.body}</p>
+          <p className="letter-links">
+            <ExternalLink href={profile.github}>GitHub</ExternalLink>
+            <ExternalLink href={profile.linkedin}>LinkedIn</ExternalLink>
+          </p>
         </div>
+        <MusicPlayer t={t} player={player} track={track} />
       </section>
 
-      <section className="sources wrap" id="sources" aria-labelledby="sources-title">
+      <section
+        className="sources wrap"
+        id="sources"
+        aria-labelledby="sources-title"
+      >
         <h2 id="sources-title">{t.ledger.title}</h2>
         <table className="ledger">
           <tbody>
@@ -114,7 +108,9 @@ export function Closing({ t, live, solar, player, track }: ClosingProps) {
                   <sup>{index + 1}</sup> {row.label}
                 </th>
                 <td>{row.value}</td>
-                <td className="mono">{describeProvenance(row.provenance, t)}</td>
+                <td className="mono">
+                  {describeProvenance(row.provenance, t)}
+                </td>
               </tr>
             ))}
           </tbody>

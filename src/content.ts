@@ -1,8 +1,14 @@
 // All words and facts on the page live here. Two languages, one structure.
 
 export type Lang = "en" | "zh";
-export type ProjectId = "cnequity" | "usequity" | "suomeksi" | "arkiwatch";
-export type GroupId = "markets" | "finland";
+export type ProjectId =
+  | "cnequity"
+  | "usequity"
+  | "suomeksi"
+  | "arkiwatch"
+  | "portsky"
+  | "lifeonecell";
+export type GroupId = "markets" | "finland" | "self";
 
 type Localized<T> = Readonly<Record<Lang, T>>;
 
@@ -24,6 +30,8 @@ export type Project = {
   readonly links: readonly ProjectLink[];
   /** Shown instead of a source link while the repository is not public. */
   readonly note?: Localized<string>;
+  /** Built and headed for release, not live yet. */
+  readonly soon?: boolean;
 };
 
 export const profile = {
@@ -125,6 +133,41 @@ export const projects: readonly Project[] = [
       },
     ],
   },
+  {
+    id: "portsky",
+    name: "portsky",
+    group: "self",
+    kind: { en: "Your machine's ports as a star map", zh: "把本机端口画成星图" },
+    pitch: {
+      en: "A small universe runs on your computer. portsky scans the ports it listens on, names each service, groups them by project into constellations, and logs what was born, what vanished, and who talks to whom.",
+      zh: "你的电脑上运行着一个小宇宙。portsky 扫描本机正在听的端口，认出每个服务，按项目画成星系，再记下谁连着谁、谁刚刚消失。",
+    },
+    stack: ["Node.js", "zero deps", "Tauri"],
+    license: "MIT",
+    links: [],
+    soon: true,
+    note: {
+      en: "Getting ready to ship.",
+      zh: "准备发布中。",
+    },
+  },
+  {
+    id: "lifeonecell",
+    name: "Life, One Cell",
+    group: "self",
+    kind: { en: "A whole life, one week per cell", zh: "人生一格：一格就是一周" },
+    pitch: {
+      en: "Draw a life as a grid. Each cell is a week; eighty years is 4,160 of them. Past weeks fill in, this one glows, the rest stay blank, waiting for chapters, moods, and letters to your future self.",
+      zh: "把一生画成一张格子图。每一格是一周，八十岁有 4,160 格。过去的周填上颜色，这一周亮着，剩下的还空着，等你写进篇章、心情和给未来的信。",
+    },
+    stack: ["JavaScript", "PWA", "macOS menu bar"],
+    links: [],
+    soon: true,
+    note: {
+      en: "Getting ready to ship.",
+      zh: "准备发布中。",
+    },
+  },
 ];
 
 export const copy = {
@@ -147,13 +190,14 @@ export const copy = {
     langSwitch: "中文",
     langSwitchLabel: "切换到中文",
     introLead: "Moi, I'm Chao.",
-    introSentence: "Data tools that show their sources.",
+    introSentence: "Tools that show their work.",
     introVerse: ["Tell all the truth but tell it slant —"],
     introCite: "Emily Dickinson",
     projectsNav: "Projects",
     groups: {
       markets: "For the markets I study",
       finland: "For the country I moved to",
+      self: "For my own machine and my own life",
     },
     stars: "Stars",
     forks: "Forks",
@@ -172,7 +216,9 @@ export const copy = {
       title: "On repeat while I work",
       play: "Play",
       pause: "Pause",
-      next: "Next piece",
+      next: "Next",
+      prev: "Previous",
+      seek: "Position in the piece",
     },
     ledger: {
       title: "Where this page's numbers come from",
@@ -199,6 +245,7 @@ export const copy = {
       stack: "Stack",
     },
     notPublic: "Not public yet",
+    soon: "Launching soon",
     theme: {
       sky: "Sky",
       day: "Day",
@@ -243,6 +290,15 @@ export const copy = {
       ],
     },
     morph: { pick: "Pick a word" },
+    starmap: {
+      label: "Four services drawn as stars, their ports orbiting, with routes between those that talk.",
+      log: "18:04  :8080 go vanished · 18:04  :8080 go reborn",
+    },
+    weeks: {
+      label: (lived: number, total: number) =>
+        `An example life of ${total} weeks, ${lived} already lived.`,
+      caption: "weeks · example born 1995-06-15",
+    },
     signals: {
       title: "Helsinki, right now",
       weather: "Weather",
@@ -275,13 +331,14 @@ export const copy = {
     langSwitch: "EN",
     langSwitchLabel: "Switch to English",
     introLead: "Moi，我是 Chao。",
-    introSentence: "数据工具，每个数字都标得出处。",
+    introSentence: "做会交代来路的工具。",
     introVerse: ["Tell all the truth but tell it slant —"],
     introCite: "Emily Dickinson",
     projectsNav: "项目",
     groups: {
       markets: "研究市场时做的",
       finland: "在芬兰生活时做的",
+      self: "给自己的电脑和人生做的",
     },
     stars: "星标",
     forks: "分叉",
@@ -301,6 +358,8 @@ export const copy = {
       play: "播放",
       pause: "暂停",
       next: "下一首",
+      prev: "上一首",
+      seek: "播放进度",
     },
     ledger: {
       title: "页面上的数字都是哪来的",
@@ -327,6 +386,7 @@ export const copy = {
       stack: "技术",
     },
     notPublic: "还没公开",
+    soon: "即将上线",
     theme: {
       sky: "天色",
       day: "白天",
@@ -363,6 +423,14 @@ export const copy = {
       ],
     },
     morph: { pick: "选一个词" },
+    starmap: {
+      label: "四个服务画成恒星，端口绕着它们转，互相连着的之间有航线。",
+      log: "18:04  :8080 go 消失 · 18:04  :8080 go 重生",
+    },
+    weeks: {
+      label: (lived: number, total: number) => `一份示例人生，共 ${total} 周，已经过了 ${lived} 周。`,
+      caption: "周 · 示例：1995 年 6 月 15 日出生",
+    },
     signals: {
       title: "赫尔辛基，现在",
       weather: "天气",

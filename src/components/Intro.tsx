@@ -22,7 +22,7 @@ type IntroProps = {
   readonly solar: HelsinkiSolarState;
 };
 
-const GROUPS: readonly GroupId[] = ["markets", "finland"];
+const GROUPS: readonly GroupId[] = ["markets", "finland", "self"];
 const DATASETS = LAKE_TIERS.reduce((sum, tier) => sum + tier.length, 0);
 
 /** The greeting, one sentence, then the four works with a mark each. */
@@ -59,13 +59,13 @@ export function Intro({ t, lang, live, solar }: IntroProps) {
               <p>{t.groups[group]}</p>
               {projects
                 .filter((project) => project.group === group)
-                .map((project) => (
+                .map((project, i) => (
                   <div className="index-row" key={project.id}>
                     <div>
                       <a className="index-name" href={`#${project.id}`}>
                         {project.name}
                       </a>
-                      <span className="index-kind">{project.kind[lang]}</span>
+                      <span className="index-kind" style={{ "--i": i } as CSSProperties}>{project.kind[lang]}</span>
                     </div>
                     <IndexMark project={project} t={t} live={live} solar={solar} />
                     <IndexAction project={project} lang={lang} t={t} />
@@ -93,7 +93,11 @@ function IndexAction({
 }) {
   const open = project.links[0];
   if (!open) {
-    return <span className="index-quiet">{t.notPublic}</span>;
+    return project.soon ? (
+      <span className="index-soon">{t.soon}</span>
+    ) : (
+      <span className="index-quiet">{t.notPublic}</span>
+    );
   }
   return (
     <ExternalLink className="index-go" href={open.href}>
@@ -116,7 +120,7 @@ function IndexMark({
   if (project.id === "cnequity") {
     return (
       <span className="index-mark">
-        <span className="mini-cells" aria-hidden="true">
+        <span className="mini-cells index-cells" aria-hidden="true">
           {Array.from({ length: 10 }, (_, index) => (
             <i key={index} data-seal={index === 9 ? "true" : undefined} />
           ))}
@@ -147,6 +151,31 @@ function IndexMark({
     );
   }
 
+  if (project.id === "portsky") {
+    return (
+      <span className="index-mark index-orbit" aria-hidden="true">
+        <span className="index-orbit-ring">
+          <i />
+        </span>
+        <b className="mono">:4242</b>
+      </span>
+    );
+  }
+
+  if (project.id === "lifeonecell") {
+    return (
+      <span className="index-mark mini-cells index-weeks" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, index) => (
+          <i
+            key={index}
+            data-seal={index === 6 ? "true" : undefined}
+            data-future={index > 6 ? "true" : undefined}
+          />
+        ))}
+      </span>
+    );
+  }
+
   const temp = live.weather.value
     ? formatTempMark(live.weather.value.tempC)
     : "—";
@@ -159,9 +188,22 @@ function IndexMark({
 
   return (
     <span className="index-mark index-wx">
-      <span>{temp}</span>
-      <span>{aqi}</span>
-      <span>{dusk}</span>
+      <span className="wx wx-temp">
+        <i className="wx-icon" aria-hidden="true" />
+        {temp}
+      </span>
+      <span className="wx wx-air">
+        <i className="wx-icon" aria-hidden="true">
+          <b />
+          <b />
+          <b />
+        </i>
+        {aqi}
+      </span>
+      <span className="wx wx-dusk">
+        <i className="wx-icon" aria-hidden="true" />
+        {dusk}
+      </span>
     </span>
   );
 }

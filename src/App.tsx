@@ -8,7 +8,9 @@ import { SourceRef, Sourced } from "./components/Sourced";
 import { LakeGrid } from "./components/specimens/LakeGrid";
 import { Morphology } from "./components/specimens/Morphology";
 import { Signals } from "./components/specimens/Signals";
+import { StarMap } from "./components/specimens/StarMap";
 import { TierLine } from "./components/specimens/TierLine";
+import { WeekGrid } from "./components/specimens/WeekGrid";
 import { copy, projects, type ProjectId } from "./content";
 import { notes } from "./notes";
 import { noteNeighbors } from "./notes/order";
@@ -66,7 +68,7 @@ export default function App() {
       document.title = `${t.missingLead} — ${base}`;
       return;
     }
-    document.title = "Chao Sun — data tools that show their sources";
+    document.title = "Chao Sun — tools that show their work";
   }, [openNote, route.name, t.missingLead, t.notes, t.notesMissing]);
 
   const number = (value: number | null) =>
@@ -102,6 +104,8 @@ export default function App() {
     usequity: <TierLine t={t} />,
     suomeksi: <Morphology t={t} lang={lang} />,
     arkiwatch: <Signals t={t} live={live} solar={solar} />,
+    portsky: <StarMap t={t} />,
+    lifeonecell: <WeekGrid t={t} />,
   };
 
   const masthead = (

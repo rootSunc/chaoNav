@@ -30,8 +30,8 @@ describe("content", () => {
 
   it("keeps the opening to a greeting, in both languages", () => {
     expect(copy.en.introLead).toBe("Moi, I'm Chao.");
-    expect(copy.en.introSentence).toBe("Data tools that show their sources.");
-    expect(copy.zh.introSentence).toBe("数据工具，每个数字都标得出处。");
+    expect(copy.en.introSentence).toBe("Tools that show their work.");
+    expect(copy.zh.introSentence).toBe("做会交代来路的工具。");
     expect(copy.en.introVerse).toEqual([
       "Tell all the truth but tell it slant —",
     ]);
@@ -48,7 +48,7 @@ describe("page", () => {
       "Moi, I'm Chao.",
     );
     expect(
-      screen.getByText("Data tools that show their sources."),
+      screen.getByText("Tools that show their work."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Tell all the truth but tell it slant —"),

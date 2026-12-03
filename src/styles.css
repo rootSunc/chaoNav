@@ -1227,10 +1227,23 @@ html.js .lake[data-running] .lake-typed {
 
 .index-group p {
   grid-column: 1 / -1;
-  margin: 0;
-  color: var(--ink-2);
-  font-size: var(--step--1);
-  font-weight: 420;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-size: var(--step--2);
+  font-weight: 560;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A short seal stroke marks the label as a heading, not a description. */
+.index-group p::before {
+  content: "";
+  width: 14px;
+  height: 2px;
+  background: var(--seal);
 }
 
 .index-row {
@@ -1251,10 +1264,55 @@ html.js .lake[data-running] .lake-typed {
 }
 
 .index-kind {
+  --casl: 1;
+  --slnt: -10;
+  position: relative;
+  isolation: isolate;
   display: block;
-  color: var(--ink-2);
+  width: fit-content;
+  color: var(--ink);
   font-size: var(--step--1);
-  font-weight: 420;
+  font-weight: 400;
+  font-variation-settings: "CASL" var(--casl), "slnt" var(--slnt), "MONO" 0;
+  clip-path: inset(0 100% 0 0);
+  animation: kind-write 900ms steps(28, end) forwards;
+  animation-delay: calc(500ms + var(--i, 0) * 220ms);
+  transition:
+    --casl 500ms var(--ease),
+    --slnt 500ms var(--ease),
+    color 300ms var(--ease);
+}
+
+/* A seal highlighter sweeps under the line once it is written. */
+.index-kind::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 0.4em;
+  z-index: -1;
+  background: color-mix(in oklab, var(--seal) 22%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 450ms var(--ease);
+}
+
+.index-row:hover .index-kind,
+.index-row:focus-within .index-kind {
+  --casl: 0;
+  --slnt: 0;
+}
+
+.index-row:hover .index-kind::after,
+.index-row:focus-within .index-kind::after {
+  transform: scaleX(1);
+}
+
+@keyframes kind-write {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .index-mark {
@@ -1457,9 +1515,23 @@ html.js .lake[data-running] .lake-typed {
 
 .letter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px var(--pad);
+  align-items: start;
+  padding-top: var(--section-sm);
+}
+
+.letter-body {
+  display: grid;
   justify-items: start;
   gap: 4px;
-  padding-top: var(--section-sm);
+}
+
+/* Wide screens: the letter on the left, the record player beside it. */
+@media (min-width: 900px) {
+  .letter {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+  }
 }
 
 .letter-verse {
@@ -1486,8 +1558,8 @@ html.js .lake[data-running] .lake-typed {
 
 .mail {
   max-width: 100%;
-  font-size: var(--step-4);
-  font-weight: 800;
+  font-size: var(--step-2);
+  font-weight: 620;
   line-height: 1.05;
   letter-spacing: 0;
   overflow-wrap: anywhere;
@@ -1501,21 +1573,11 @@ html.js .lake[data-running] .lake-typed {
   font-weight: 420;
 }
 
-.letter-links,
-.tune {
+.letter-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-}
-
-.tune {
-  color: var(--ink-2);
-  padding-top: 8px;
-}
-
-.tune-track {
-  color: var(--ink);
 }
 
 .sources {
@@ -1583,13 +1645,14 @@ html.js .lake[data-running] .lake-typed {
   }
 
   .index-go,
-  .index-quiet {
+  .index-quiet,
+  .index-soon {
     grid-column: 2;
     grid-row: 1;
   }
 
   .mail {
-    font-size: var(--step-3);
+    font-size: var(--step-1);
   }
 
   .spec {
@@ -1610,6 +1673,11 @@ html.js .lake[data-running] .lake-typed {
   .index-name:active,
   .masthead-notes:active {
     transform: none;
+  }
+
+  .index-kind {
+    clip-path: none;
+    animation: none;
   }
 }
 
@@ -1738,3 +1806,717 @@ html.js .lake[data-running] .lake-typed {
   }
 }
 
+
+/* portsky and Life, One Cell: launching soon. */
+
+.index-soon {
+  justify-self: end;
+  color: var(--seal);
+  font-size: var(--step--1);
+  font-weight: 560;
+}
+
+.index-soon::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--seal);
+  vertical-align: middle;
+  animation: soon-beat 1.6s var(--ease) infinite;
+}
+
+.index-orbit-ring {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  animation: spin 4s linear infinite;
+}
+
+.index-orbit-ring::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.index-orbit-ring i {
+  position: absolute;
+  top: -3px;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--seal);
+}
+
+.index-weeks i[data-future] {
+  background: none;
+  outline: 1px solid var(--rule);
+  outline-offset: -1px;
+}
+
+.index-weeks i[data-seal] {
+  animation: soon-beat 1.6s var(--ease) infinite;
+}
+
+.starmap svg,
+.weekgrid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.starmap-dust {
+  fill: var(--ink-3);
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.starmap-route {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  animation: route-flow 1.2s linear infinite;
+}
+
+.starmap-orbit {
+  fill: none;
+  stroke: var(--rule);
+}
+
+.starmap-halo {
+  fill: color-mix(in oklab, var(--ink) 12%, transparent);
+}
+
+.starmap-core {
+  fill: var(--ink);
+}
+
+.starmap-port {
+  fill: var(--seal);
+}
+
+.starmap-spin {
+  animation: spin 10s linear infinite;
+}
+
+.starmap-label {
+  fill: var(--ink-2);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.starmap-star {
+  opacity: 0;
+}
+
+.starmap[data-seen] .starmap-star {
+  animation: star-born 900ms var(--ease) forwards;
+}
+
+.starmap[data-seen] .starmap-star[data-flicker] {
+  animation:
+    star-born 900ms var(--ease) forwards,
+    star-flicker 6s 3s ease-in-out infinite;
+}
+
+.starmap-log,
+.weekgrid-count {
+  margin: 12px 0 0;
+  color: var(--ink-2);
+  font-size: var(--step--2);
+}
+
+.weekgrid-count b {
+  color: var(--ink);
+  font-size: var(--step-0);
+}
+
+.weekgrid-cell {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 0.8;
+}
+
+.weekgrid[data-seen] .weekgrid-past {
+  animation: week-fill 300ms var(--ease) forwards;
+}
+
+.weekgrid[data-seen] .weekgrid-now {
+  animation: week-now 1.6s var(--ease) infinite;
+}
+
+@keyframes week-fill {
+  to {
+    fill: var(--ink-3);
+    stroke: transparent;
+  }
+}
+
+@keyframes week-now {
+  0%,
+  100% {
+    fill: var(--seal);
+    stroke: var(--seal);
+  }
+  50% {
+    fill: transparent;
+    stroke: var(--seal);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes soon-beat {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+@keyframes star-born {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes star-flicker {
+  0%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+  78%,
+  88% {
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-soon::before,
+  .index-orbit-ring,
+  .index-weeks i[data-seal],
+  .starmap-dust,
+  .starmap-route,
+  .starmap-spin {
+    animation: none;
+  }
+
+  .starmap-star,
+  .starmap[data-seen] .starmap-star,
+  .starmap[data-seen] .starmap-star[data-flicker] {
+    opacity: 1;
+    animation: none;
+  }
+
+  .weekgrid[data-seen] .weekgrid-past {
+    animation: none;
+    fill: var(--ink-3);
+    stroke: transparent;
+  }
+
+  .weekgrid[data-seen] .weekgrid-now {
+    animation: none;
+    fill: var(--seal);
+  }
+}
+
+
+/* The four older marks move too: each one acts out its project. */
+
+/* CNEquity: datasets land in the lake one by one, the last in seal. */
+.index-cells i {
+  opacity: 0;
+  transform: translateY(-6px);
+  animation: cell-land 420ms var(--ease) forwards;
+}
+
+.index-cells i:nth-child(1) { animation-delay: 690ms; }
+.index-cells i:nth-child(2) { animation-delay: 780ms; }
+.index-cells i:nth-child(3) { animation-delay: 870ms; }
+.index-cells i:nth-child(4) { animation-delay: 960ms; }
+.index-cells i:nth-child(5) { animation-delay: 1050ms; }
+.index-cells i:nth-child(6) { animation-delay: 1140ms; }
+.index-cells i:nth-child(7) { animation-delay: 1230ms; }
+.index-cells i:nth-child(8) { animation-delay: 1320ms; }
+.index-cells i:nth-child(9) { animation-delay: 1410ms; }
+.index-cells i:nth-child(10) { animation-delay: 1500ms; }
+
+.index-cells i[data-seal] {
+  animation:
+    cell-land 420ms var(--ease) forwards,
+    soon-beat 2.4s 2.4s var(--ease) infinite;
+}
+
+/* USEquity: the trusted lines draw in, NULL glitches where data is missing. */
+.index-trust i {
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: line-draw 600ms var(--ease) forwards;
+}
+
+.index-trust i:nth-of-type(2) {
+  animation-delay: 300ms;
+}
+
+.index-trust i.dot {
+  animation:
+    line-draw 600ms 900ms var(--ease) forwards,
+    dot-march 1.4s 1.5s ease-in-out infinite;
+}
+
+.index-trust em {
+  animation: null-glitch 4s 1.2s steps(1, end) infinite;
+}
+
+/* Suomeksi: the ending comes off the stem and clicks back on. */
+.index-split span:last-child {
+  color: var(--seal);
+  animation: case-split 3.6s var(--ease) infinite;
+}
+
+/* ArkiWatch: a tiny sky. Mercury breathes, wind drifts, the sun sets. */
+.wx {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wx-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 14px;
+}
+
+/* Thermometer: a bulb and a column of mercury that rises and falls. */
+.wx-temp .wx-icon {
+  width: 6px;
+  border: 1.5px solid var(--ink-2);
+  border-radius: 3px;
+}
+
+.wx-temp .wx-icon::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  border-radius: 2px;
+  background: var(--seal);
+  animation: mercury 3.2s ease-in-out infinite;
+}
+
+/* Air: three gusts blowing past at their own pace. */
+.wx-air .wx-icon {
+  width: 14px;
+  overflow: hidden;
+}
+
+.wx-air .wx-icon b {
+  position: absolute;
+  left: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--ink-2);
+  animation: gust 1.8s linear infinite;
+}
+
+.wx-air .wx-icon b:nth-child(1) {
+  top: 3px;
+  width: 9px;
+}
+
+.wx-air .wx-icon b:nth-child(2) {
+  top: 7px;
+  width: 12px;
+  animation-delay: -0.6s;
+  animation-duration: 1.4s;
+}
+
+.wx-air .wx-icon b:nth-child(3) {
+  top: 11px;
+  width: 7px;
+  animation-delay: -1.1s;
+  animation-duration: 2.1s;
+}
+
+/* Dusk: the sun sinks under the horizon, the sky blushes, it comes back up. */
+.wx-dusk .wx-icon {
+  width: 14px;
+  overflow: hidden;
+  border-bottom: 1.5px solid var(--ink-2);
+}
+
+.wx-dusk .wx-icon::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seal);
+  box-shadow: 0 0 6px var(--seal);
+  animation: sunset 5s var(--ease) infinite;
+}
+
+.index-row:hover .wx-temp .wx-icon::after {
+  animation-duration: 1s;
+}
+
+.index-row:hover .wx-air .wx-icon b {
+  animation-duration: 0.6s;
+}
+
+@keyframes mercury {
+  50% {
+    height: 95%;
+  }
+}
+
+@keyframes gust {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(160%);
+  }
+}
+
+@keyframes sunset {
+  0%,
+  15% {
+    transform: translateY(-3px);
+  }
+  55%,
+  65% {
+    transform: translateY(12px);
+    box-shadow: 0 0 0 transparent;
+  }
+  100% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes cell-land {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes line-draw {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dot-march {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes null-glitch {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  6% {
+    opacity: 0.2;
+    transform: translateX(2px);
+  }
+  9% {
+    opacity: 1;
+    transform: translateX(-1px);
+  }
+  12% {
+    transform: none;
+  }
+}
+
+@keyframes case-split {
+  0%,
+  25%,
+  85%,
+  100% {
+    transform: none;
+  }
+  40%,
+  70% {
+    transform: translate(6px, -4px) rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .index-cells i,
+  .index-cells i[data-seal],
+  .index-trust i,
+  .index-trust i.dot,
+  .index-trust em,
+  .index-split span:last-child,
+  .wx-temp .wx-icon::after,
+  .wx-air .wx-icon b,
+  .wx-dusk .wx-icon::before {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+
+/* Music: a real player at the end of the letter, a small one while reading. */
+
+.player {
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid var(--rule);
+  padding: 20px;
+  background: color-mix(in oklab, var(--ink) 4%, var(--paper));
+}
+
+.player-title {
+  margin: 0 0 12px;
+  color: var(--ink-3);
+  font-size: var(--step--2);
+  font-weight: 560;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.player-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.player-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  transition: transform 200ms var(--ease);
+}
+
+.player-play:hover {
+  transform: scale(1.06);
+}
+
+.player-play [data-icon="play"] {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-block: 8px solid transparent;
+  border-left: 13px solid currentColor;
+}
+
+.player-play [data-icon="pause"] {
+  width: 12px;
+  height: 14px;
+  border-inline: 4px solid currentColor;
+}
+
+.player-meta {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: var(--step--1);
+}
+
+.player-meta span {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-bar {
+  position: relative;
+  height: 4px;
+  margin-top: 16px;
+  background: var(--rule);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.player-bar::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.player-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--seal);
+}
+
+.player-times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--step--2);
+}
+
+.player-times > span:nth-child(2) {
+  display: flex;
+  gap: 12px;
+}
+
+.player-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.player-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  padding: 6px 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--step--1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-list button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-list button:hover,
+.player-list button[aria-current] {
+  color: var(--ink);
+}
+
+.player-list button[aria-current] .mono {
+  color: var(--seal);
+}
+
+.eq {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.eq i {
+  width: 3px;
+  height: 30%;
+  background: var(--seal);
+}
+
+.eq[data-playing] i {
+  animation: eq-bounce 900ms ease-in-out infinite alternate;
+}
+
+.eq i:nth-child(2) {
+  animation-delay: -300ms;
+}
+
+.eq i:nth-child(3) {
+  animation-delay: -600ms;
+}
+
+.eq i:nth-child(4) {
+  animation-delay: -150ms;
+}
+
+.miniplayer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(360px, calc(100vw - 32px));
+  border: 1px solid var(--rule);
+  padding: 8px 14px;
+  background: var(--paper);
+  font-size: var(--step--1);
+  box-shadow: 0 6px 24px color-mix(in oklab, var(--ink) 14%, transparent);
+  animation: mini-in 400ms var(--ease);
+}
+
+.miniplayer-track {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miniplayer-track strong {
+  color: var(--ink);
+}
+
+@keyframes eq-bounce {
+  from {
+    height: 20%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+@keyframes mini-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq[data-playing] i,
+  .miniplayer {
+    animation: none;
+  }
+
+  .eq[data-playing] i {
+    height: 70%;
+  }
+}
